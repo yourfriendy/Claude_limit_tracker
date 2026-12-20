@@ -7,7 +7,7 @@ import org.json.JSONObject
 
 const val LIMIT_MS = 5 * 60 * 60 * 1000L
 
-data class Account(val id: String, val name: String, val endAt: Long)
+data class Account(val id: String, val name: String, val desc: String = "", val cat: String = "", val endAt: Long = 0L, val dur: Long = LIMIT_MS)
 
 object Store {
     private fun p(c: Context) = c.getSharedPreferences("lt", Context.MODE_PRIVATE)
@@ -15,12 +15,14 @@ object Store {
         val a = JSONArray(p(c).getString("a", "[]"))
         return (0 until a.length()).map {
             val o = a.getJSONObject(it)
-            Account(o.getString("id"), o.getString("name"), o.optLong("end", 0L))
+            Account(o.getString("id"), o.getString("name"), o.optString("desc", ""), o.optString("cat", ""), o.optLong("end", 0L), o.optLong("dur", LIMIT_MS))
         }
     }
+    fun timer(c: Context): Long = p(c).getLong("timer", LIMIT_MS)
+    fun setTimer(c: Context, v: Long) = p(c).edit().putLong("timer", v).apply()
     fun save(c: Context, l: List<Account>) {
         val a = JSONArray()
-        l.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name).put("end", it.endAt)) }
+        l.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name).put("desc", it.desc).put("cat", it.cat).put("end", it.endAt).put("dur", it.dur)) }
         p(c).edit().putString("a", a.toString()).apply()
     }
 }
