@@ -1,2 +1,9 @@
 brain/.cache/
 __pycache__/
+
+build/
+.gradle/
+local.properties
+*.jks
+*.keystore
+!app/
